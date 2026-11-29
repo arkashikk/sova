@@ -44,13 +44,42 @@ def check_same_result() -> float:
     return (on_cpu - on_gpu).abs().max().item()
 
 
+def available_cases() -> list[tuple[str, torch.dtype]]:
+    """Какие пары (устройство, тип чисел) имеет смысл проверять"""
+    cases = [("cpu", torch.float32)]
+    if torch.cuda.is_available():
+        cases += [("cuda", torch.float32), ("cuda", torch.float16)]
+
+        if torch.cuda.get_device_capability()[0] >= 8:
+            cases.append(("cuda", torch.bfloat16))
+
+    return cases
+
+
+def tflops_curve(sizes, cases, repeats: int = 5) -> dict[str, list[float]]:
+    """Скорость в TFLOPS для каждого случая"""
+    results = {}
+    for device, dtype in cases:
+        speeds = []
+        for n in sizes:
+            if device == "cpu" and n > 4096:
+                speeds.append(float("nan"))
+                continue
+
+            seconds = time_matmul(device, dtype, n, repeats)
+            speeds.append(matmul_tflops(n, seconds))
+
+        results[f"{device} {str(dtype).removeprefix('torch.')}"] = speeds
+
+    return results
+
+
 def main() -> None:
     flop = 2 * N**3
     print(f"Умножение матриц {N}×{N}: {flop / 1e9:.0f} млрд операций за раз")
-    cases = [("cpu", torch.float32)]
+    cases = available_cases()
     if torch.cuda.is_available():
         print(f"Видеокарта: {torch.cuda.get_device_name(0)}")
-        cases += [("cuda", torch.float32), ("cuda", torch.float16), ("cuda", torch.bfloat16)]
     else:
         print("CUDA недоступна: меряем только процессор")
 
