@@ -26,6 +26,7 @@ runs/
 *.pth
 *.ckpt
 *.safetensors
+.cache/
 
 # --- Jupyter ---
 .ipynb_checkpoints/
