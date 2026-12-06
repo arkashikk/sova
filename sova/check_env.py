@@ -140,7 +140,7 @@ def show_packages(names: list[str]) -> None:
         print(f"      {name}: {version}")
 
 
-CLOUD_CHECKS = {"chech_python", "check_gpu_driver", "check_git", "check_torch_cuda"}
+CLOUD_CHECKS = {"check_python", "check_gpu_driver", "check_git", "check_torch_cuda"}
 
 
 def main() -> int:
