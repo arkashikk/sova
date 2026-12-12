@@ -6,6 +6,9 @@ from pathlib import Path
 from hashlib import sha256
 
 
+USER_AGENT = "SOVA-learning/0.1 (https://github.com/arkashikk/sova)"
+
+
 def fetch_bytes(url: str) -> bytes:
     cache_dir = Path(".cache/http")
     cache_dir.mkdir(parents=True, exist_ok=True)
@@ -16,7 +19,7 @@ def fetch_bytes(url: str) -> bytes:
         print("Из кэша")
         return cache_file.read_bytes()
 
-    request = Request(url, headers={'User-Agent': 'SOVA-learning/0.1'})
+    request = Request(url, headers={'User-Agent': USER_AGENT})
     max_attempts = 3
 
     for attempt in range(1, max_attempts+1):
