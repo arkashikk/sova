@@ -32,6 +32,7 @@ runs/
 *.ckpt
 *.safetensors
 .cache/
+/playground/
 
 # --- Jupyter ---
 .ipynb_checkpoints/
